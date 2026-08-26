@@ -1,0 +1,50 @@
+services:
+  llm-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: llm-server
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+      - OLLAMA_HOST=host.docker.internal
+    depends_on:
+      - redis
+    networks:
+      - llm-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    ports:
+      - "6380:6379"  # Changed from 6379 to 6380 to avoid conflict
+    networks:
+      - llm-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - llm-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_USER=admin
+    networks:
+      - llm-network
+
+networks:
+  llm-network:
+    driver: bridge

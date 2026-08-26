@@ -1,0 +1,30 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+  kubeadmConfigPatches:
+  - |
+    kind: InitConfiguration
+    nodeRegistration:
+      kubeletExtraArgs:
+        cgroup-driver: systemd
+        system-reserved: memory=512Mi
+        kube-reserved: memory=512Mi
+  - |
+    kind: KubeletConfiguration
+    cgroupDriver: systemd
+    featureGates:
+      ConsistentHTTPGetHandlers: true
+  extraMounts:
+  - hostPath: /sys/fs/cgroup
+    containerPath: /sys/fs/cgroup
+    readOnly: true
+  - hostPath: /proc
+    containerPath: /proc
+    readOnly: true
+  - hostPath: /sys
+    containerPath: /sys
+    readOnly: true
+  - hostPath: /var/run
+    containerPath: /var/run
+    readOnly: false
